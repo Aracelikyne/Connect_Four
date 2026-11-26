@@ -1,0 +1,80 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using System.Drawing
+
+<PageTitle>Home</PageTitle>
+
+<section class="color-pickers" aria-label="Choose piece colors">
+    <label>
+        Player 1 color
+        <input type="color" value="@player1Input" @oninput="e => PickColor(1, e)" />
+    </label>
+    <label>
+        Player 2 color
+        <input type="color" value="@player2Input" @oninput="e => PickColor(2, e)" />
+    </label>
+    <p class="color-message text-danger" role="alert">@colorMessage</p>
+</section>
+
+<Board BoardColor="BoardColor"
+       Player1Color="player1Color"
+       Player2Color="player2Color" />
+
+@code {
+    private static readonly Color BoardColor = Color.Black;
+
+    // Empty spaces on the board show the page background, which is white
+    private static readonly Color EmptySpaceColor = Color.White;
+
+    // Colors actually used on the board
+    private Color player1Color = Color.Green;
+    private Color player2Color = Color.Purple;
+
+    // What each picker is showing (can differ from the board if a pick was rejected)
+    private string player1Input = ToHex(Color.Green);
+    private string player2Input = ToHex(Color.Purple);
+
+    private string colorMessage = string.Empty;
+
+    private void PickColor(int player, ChangeEventArgs e)
+    {
+        var hex = e.Value?.ToString();
+        if (string.IsNullOrEmpty(hex)) return;
+
+        var picked = ColorTranslator.FromHtml(hex);
+        var otherPlayerColor = player == 1 ? player2Color : player1Color;
+
+        string problem = string.Empty;
+        if (TooClose(picked, otherPlayerColor))
+            problem = "is too close to the other player's color";
+        else if (TooClose(picked, BoardColor))
+            problem = "would blend into the board";
+        else if (TooClose(picked, EmptySpaceColor))
+            problem = "would look like an empty space";
+
+        if (problem != string.Empty)
+        {
+            // Keep the board as it was, but let the picker show what was chosen
+            if (player == 1) player1Input = hex; else player2Input = hex;
+            colorMessage = $"Player {player}'s color {problem}. Pick a different color.";
+            return;
+        }
+
+        if (player == 1) player1Color = picked; else player2Color = picked;
+
+        // Put both pickers back in sync with the board in case one was showing a rejected color
+        player1Input = ToHex(player1Color);
+        player2Input = ToHex(player2Color);
+        colorMessage = string.Empty;
+    }
+
+    // Distance between two colors in RGB space; small numbers mean they look alike
+    private static bool TooClose(Color a, Color b)
+    {
+        int dr = a.R - b.R, dg = a.G - b.G, db = a.B - b.B;
+        return Math.Sqrt(dr * dr + dg * dg + db * db) < 100;
+    }
+
+    // <input type="color"> only accepts the #rrggbb format
+    private static string ToHex(Color c) => $"#{c.R:x2}{c.G:x2}{c.B:x2}";
+}
