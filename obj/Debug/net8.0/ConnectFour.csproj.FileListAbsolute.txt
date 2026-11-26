@@ -29,3 +29,4 @@
 /Users/aracelikyne/Developer/CSE325/cse325-w04-connect-four/obj/Debug/net8.0/ref/ConnectFour.dll
 /Users/aracelikyne/Developer/CSE325/cse325-w04-connect-four/obj/Debug/net8.0/scopedcss/Components/Board.razor.rz.scp.css
 /Users/aracelikyne/Developer/CSE325/cse325-w04-connect-four/obj/Debug/net8.0/scopedcss/Components/Pages/Home.razor.rz.scp.css
+/Users/aracelikyne/Developer/CSE325/cse325-w04-connect-four/obj/Debug/net8.0/ConnectFour.sourcelink.json
